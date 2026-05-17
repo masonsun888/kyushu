@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>九州 5 日｜Mason</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC",sans-serif;background:#f5f1eb;color:#2a1f1c;padding-bottom:80px}
+.sticky{position:sticky;top:0;background:linear-gradient(135deg,#b06b54,#c9886b);color:#fff;padding:10px 14px;z-index:100;box-shadow:0 4px 12px rgba(0,0,0,.15)}
+.calc{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.calc input{flex:1;padding:8px 12px;border:none;border-radius:8px;font-size:16px;background:rgba(255,255,255,.95);color:#2a1f1c}
+.calc .eq{font-weight:700;font-size:15px;min-width:90px;text-align:right}
+.budget{display:flex;justify-content:space-between;align-items:center;font-size:12px;background:rgba(0,0,0,.15);padding:6px 10px;border-radius:6px}
+.budget strong{font-size:14px}
+.bar{height:4px;background:rgba(255,255,255,.3);border-radius:2px;margin-top:4px;overflow:hidden}
+.bar-fill{height:100%;background:#fff;border-radius:2px;transition:width .3s}
+.tabs{display:flex;background:#fff;border-bottom:1px solid #e5d4c5;overflow-x:auto;position:sticky;top:90px;z-index:99}
+.tab{flex:0 0 auto;padding:12px 16px;font-size:13px;color:#7a6a5e;border-bottom:2px solid transparent;cursor:pointer;white-space:nowrap}
+.tab.active{color:#b06b54;border-bottom-color:#b06b54;font-weight:600}
+.content{padding:14px}
+.section{display:none}
+.section.active{display:block}
+.day{background:#fff;border-radius:14px;margin-bottom:14px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+.day-head{background:linear-gradient(135deg,#b06b54,#c9886b);color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center}
+.day-head strong{font-size:16px}
+.day-head span{font-size:12px;opacity:.9}
+.event{padding:12px 16px;border-bottom:1px solid #f5ebe2;display:flex;gap:12px}
+.event:last-child{border-bottom:none}
+.time{font-weight:700;color:#b06b54;font-size:13px;min-width:50px;font-family:-apple-system,sans-serif}
+.event-body{flex:1;font-size:13px;line-height:1.6}
+.event-body .title{font-weight:600;margin-bottom:2px}
+.event-body .note{color:#7a6a5e;font-size:12px;margin-top:4px}
+.tag{display:inline-block;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:600;margin-right:4px;margin-top:4px}
+.tag.buy{background:#b06b54;color:#fff}
+.tag.eat{background:#5a7355;color:#fff}
+.tag.smoke{background:#7a6a5e;color:#fff}
+.tag.hot{background:#d4a574;color:#fff}
+.tag.move{background:#8aa085;color:#fff}
+.card{background:#fff;border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+.card h3{color:#b06b54;font-size:15px;margin-bottom:10px;padding-bottom:8px;border-bottom:1px dashed #e5d4c5}
+.card h4{font-size:14px;margin:10px 0 6px}
+.row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;font-size:13px;border-bottom:1px solid #f5ebe2}
+.row:last-child{border-bottom:none}
+.row b{color:#b06b54}
+a{color:#b06b54;text-decoration:none}
+.btn{display:inline-block;background:#b06b54;color:#fff !important;padding:8px 14px;border-radius:8px;font-size:13px;margin:4px 4px 0 0;font-weight:600}
+.btn.tel{background:#5a7355}
+.btn.map{background:#8aa085}
+.spend-list{list-style:none;margin-top:10px}
+.spend-item{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #f5ebe2;font-size:13px}
+.spend-item button{background:#e5d4c5;border:none;border-radius:6px;padding:4px 8px;font-size:11px;cursor:pointer;color:#7a6a5e}
+.add-btn{position:fixed;bottom:20px;right:20px;width:56px;height:56px;border-radius:28px;background:linear-gradient(135deg,#b06b54,#c9886b);color:#fff;border:none;font-size:28px;box-shadow:0 4px 16px rgba(176,107,84,.4);z-index:1000;cursor:pointer}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:2000;align-items:center;justify-content:center;padding:20px}
+.modal.show{display:flex}
+.modal-box{background:#fff;border-radius:14px;padding:20px;width:100%;max-width:340px}
+.modal-box h3{margin-bottom:12px;color:#b06b54}
+.modal-box input,.modal-box select{width:100%;padding:10px;border:1px solid #e5d4c5;border-radius:8px;margin-bottom:10px;font-size:14px}
+.modal-btns{display:flex;gap:8px}
+.modal-btns button{flex:1;padding:10px;border:none;border-radius:8px;font-size:14px;cursor:pointer}
+.btn-save{background:#b06b54;color:#fff}
+.btn-cancel{background:#e5d4c5;color:#7a6a5e}
+.warn{background:#fff5ec;border-left:3px solid #d4a574;padding:10px 14px;font-size:12px;color:#7a6a5e;border-radius:0 8px 8px 0;margin:10px 0;line-height:1.6}
+.kpi{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.kpi-card{background:#fff;padding:12px;border-radius:10px;text-align:center}
+.kpi-card .v{font-size:18px;font-weight:700;color:#b06b54}
+.kpi-card .l{font-size:11px;color:#7a6a5e;margin-top:2px}
+</style>
+</head>
+<body>
+
+<div class="sticky">
+  <div class="calc">
+    <input type="number" id="jpy" placeholder="¥ 日圓" oninput="calcTwd()">
+    <div class="eq" id="twd">≈ NT$0</div>
+  </div>
+  <div class="budget">
+    <span>預算 <strong>¥85,000</strong></span>
+    <span>已花 <strong id="spent">¥0</strong></span>
+    <span>剩 <strong id="left">¥85,000</strong></span>
+  </div>
+  <div class="bar"><div class="bar-fill" id="bar" style="width:0%"></div></div>
+</div>
+
+<div class="tabs">
+  <div class="tab active" onclick="showTab('day')">📅 五天行程</div>
+  <div class="tab" onclick="showTab('buy')">🛍️ 採購</div>
+  <div class="tab" onclick="showTab('book')">🍽️ 訂位</div>
+  <div class="tab" onclick="showTab('tel')">📞 電話</div>
+  <div class="tab" onclick="showTab('smoke')">🚬 抽菸</div>
+  <div class="tab" onclick="showTab('set')">⚙️ 設定</div>
+</div>
+
+<div class="content">
+
+<!-- DAYS -->
+<div class="section active" id="day">
+
+<div class="day"><div class="day-head"><strong>Day 1 · 5/21 四</strong><span>福岡→別府</span></div>
+<div class="event"><div class="time">04:30</div><div class="event-body"><div class="title">小港機場集合</div><div class="note">CI138 07:05→10:50 福岡</div></div></div>
+<div class="event"><div class="time">10:50</div><div class="event-body"><div class="title">福岡空港抵達</div><span class="tag buy">IQOS限定先看</span><span class="tag smoke">機場吸菸區</span><div class="note">入境後直奔免稅店問限定款</div></div></div>
+<div class="event"><div class="time">13:00</div><div class="event-body"><div class="title">日田豆田町</div><div class="note">壽司便當車上吃</div></div></div>
+<div class="event"><div class="time">15:56</div><div class="event-body"><div class="title">由布院之森列車</div><div class="note">→16:50 湯布院（車內全禁菸）</div></div></div>
+<div class="event"><div class="time">17:30</div><div class="event-body"><div class="title">別府清風飯店 Check in</div><span class="tag eat">和洋自助晚餐</span></div></div>
+<div class="event"><div class="time">18:45</div><div class="event-body"><div class="title">⭐ Yumetown 別府（跳過晚餐去）</div><span class="tag buy">UNIQLO+GU</span><span class="tag hot">熊本熊卡</span><div class="note">7-8 分鐘步行，預算 ¥15,000，21:00 關</div><a class="btn map" href="https://maps.google.com/?q=Yumetown+Beppu">🗺️ 地圖</a></div></div>
+</div>
+
+<div class="day"><div class="day-head"><strong>Day 2 · 5/22 五</strong><span>動物園→阿蘇</span></div>
+<div class="event"><div class="time">09:00</div><div class="event-body"><div class="title">九州自然動物園</div></div></div>
+<div class="event"><div class="time">13:00</div><div class="event-body"><div class="title">湯布院</div><span class="tag eat">炭火燒肉定食¥2500</span><div class="note">領 B-SPEAK 蛋糕、史努比茶屋、金麟湖</div></div></div>
+<div class="event"><div class="time">17:00</div><div class="event-body"><div class="title">阿蘇格蘭飯店</div><span class="tag eat">阿蘇赤牛 buffet</span><div class="note">山上露天溫泉看星空 ♨️</div></div></div>
+</div>
+
+<div class="day"><div class="day-head"><strong>Day 3 · 5/23 六 ⭐</strong><span>採購主戰場</span></div>
+<div class="event"><div class="time">09:00</div><div class="event-body"><div class="title">阿蘇神社+門前町</div></div></div>
+<div class="event"><div class="time">11:00</div><div class="event-body"><div class="title">阿蘇草千里</div><span class="tag smoke">停車場吸菸區</span></div></div>
+<div class="event"><div class="time">12:00</div><div class="event-body"><div class="title">草千里午餐 ¥2500</div><div class="note">必吃阿蘇赤牛</div></div></div>
+<div class="event"><div class="time">14:30</div><div class="event-body"><div class="title">⭐ Bic Camera 鶴屋 7F</div><span class="tag buy">SR86 + 凝膠×2</span><span class="tag hot">熊本熊卡達標</span><div class="note">¥78,000（NT$16,380）一筆刷爆 NT$500 加碼</div><a class="btn map" href="https://maps.google.com/?q=Bic+Camera+Tsuruya+Kumamoto">🗺️ 地圖</a></div></div>
+<div class="event"><div class="time">15:45</div><div class="event-body"><div class="title">回飯店放美顏器</div><span class="tag smoke">鶴屋外抽菸</span></div></div>
+<div class="event"><div class="time">18:00</div><div class="event-body"><div class="title">涮涮鍋暢食</div><span class="tag eat">¥3500 含軟飲</span></div></div>
+<div class="event"><div class="time">20:00</div><div class="event-body"><div class="title">⭐ 唐吉訶德下通</div><span class="tag buy">IQOS+喉嚨噴霧×6</span><div class="note">¥10,000+¥6,000，飯店步行 5 分</div></div></div>
+<div class="event"><div class="time">21:00</div><div class="event-body"><div class="title">Bar 小酌 🥃</div></div></div>
+</div>
+
+<div class="day"><div class="day-head"><strong>Day 4 · 5/24 日 💖</strong><span>約會夜</span></div>
+<div class="event"><div class="time">09:00</div><div class="event-body"><div class="title">水前寺成趣園</div></div></div>
+<div class="event"><div class="time">12:00</div><div class="event-body"><div class="title">熊本風味御膳 ¥2500</div><div class="note">辛子蓮根、太平燕｜⚠️ 馬刺し讓老公吃</div></div></div>
+<div class="event"><div class="time">13:30</div><div class="event-body"><div class="title">AEON Mall 嘉島</div><span class="tag buy">JINS 鈦框</span><span class="tag buy">UNIQLO/GU 補貨</span><div class="note">JINS 全鈦框 ¥13,200+鏡片 ¥3,300（NT$3,120）</div></div></div>
+<div class="event"><div class="time">19:00</div><div class="event-body"><div class="title">🌟 SORA 和牛燒肉「空」套餐</div><span class="tag eat">¥7,920×2</span><span class="tag smoke">テラス可抽</span><div class="note">蜜月旅行紀念｜半個室｜免費訊息盤</div><a class="btn tel" href="tel:+81962238688">📞 撥打</a><a class="btn map" href="https://maps.google.com/?q=和牛のたか+空+下通">🗺️ 地圖</a></div></div>
+<div class="event"><div class="time">21:15</div><div class="event-body"><div class="title">🎷 醉ing Swing Jazz Bar</div><div class="note">花畑町 10-1 中山ビル 2F</div><a class="btn tel" href="tel:+818060596960">📞 撥打</a></div></div>
+</div>
+
+<div class="day"><div class="day-head"><strong>Day 5 · 5/25 一</strong><span>回家</span></div>
+<div class="event"><div class="time">08:00</div><div class="event-body"><div class="title">飯店早餐+退房</div></div></div>
+<div class="event"><div class="time">11:50</div><div class="event-body"><div class="title">熊本→高雄 CI199</div><div class="note">13:30 抵達</div></div></div>
+</div>
+
+</div>
+
+<!-- BUY -->
+<div class="section" id="buy">
+
+<div class="kpi">
+<div class="kpi-card"><div class="v">¥164,300</div><div class="l">總採購</div></div>
+<div class="kpi-card"><div class="v">NT$846</div><div class="l">淨回饋</div></div>
+</div>
+
+<div class="card">
+<h3>💆 SR86 美顏器 + 凝膠</h3>
+<div class="row"><span>主機（棕色 -T）</span><b>¥72,000</b></div>
+<div class="row"><span>凝膠 EH-4R03 ×2 條</span><b>¥6,000</b></div>
+<div class="row"><span>合計</span><b>¥78,000 / NT$16,380</b></div>
+<div class="warn">📅 5/23（六）14:30｜📍 Bic Camera 鶴屋 7F｜💳 熊本熊卡<br>主機手提 / 凝膠托運｜USB 充電不用變壓器</div>
+<a class="btn map" href="https://maps.google.com/?q=Bic+Camera+Tsuruya+Kumamoto">🗺️ 地圖</a>
+</div>
+
+<div class="card">
+<h3>👓 JINS 鈦框眼鏡</h3>
+<div class="row"><span>全鈦框（雙鼻橋款）</span><b>¥13,200</b></div>
+<div class="row"><span>升級薄型+抗藍光</span><b>¥3,300</b></div>
+<div class="row"><span>合計（退稅後）</span><b>¥14,850 / NT$3,120</b></div>
+<div class="warn">📅 5/24（日）13:30｜📍 AEON Mall 嘉島 2F<br>帶台灣驗光單 + 喜歡款式截圖｜省 NT$5,000</div>
+</div>
+
+<div class="card">
+<h3>👟 NB 9060 Summer "Raincloud"</h3>
+<div class="row"><span>型號 U90603FA / 27cm</span><b>¥19,800</b></div>
+<div class="warn">📦 東京朋友代購寄飯店<br>📞 calif 渋谷 03-6712-7167<br>指定 5/22 送達 GRIDS 熊本</div>
+</div>
+
+<div class="card">
+<h3>👕 Nautica 短袖 ×3</h3>
+<div class="row"><span>ZOZOTOWN SALE 寄飯店</span><b>¥12,000</b></div>
+<div class="warn">⏰ 5/16 前下單，指定 5/22 配送</div>
+<a class="btn" href="https://zozo.jp/brand/nautica/">🌐 ZOZO</a>
+</div>
+
+<div class="card">
+<h3>🚬 IQOS 限定主機</h3>
+<div class="row"><span>限定款主機</span><b>¥9,980</b></div>
+<div class="row"><span>日本菸彈 ×3</span><b>¥1,800</b></div>
+<div class="warn">Day 1 福岡空港先看 → Day 3 唐吉訶德補</div>
+</div>
+
+<div class="card">
+<h3>💊 喉嚨噴霧 ×6 + 👔 UNIQLO/GU</h3>
+<div class="row"><span>喉嚨噴霧 ×6</span><b>¥6,000</b></div>
+<div class="row"><span>UNIQLO+GU 別府</span><b>¥15,000</b></div>
+<div class="row"><span>AEON 補貨</span><b>¥10,000</b></div>
+</div>
+
+</div>
+
+<!-- BOOK -->
+<div class="section" id="book">
+<div class="card">
+<h3>🥩 SORA 和牛燒肉「空」</h3>
+<div class="row"><span>日期</span><b>5/24（日）19:00</b></div>
+<div class="row"><span>套餐</span><b>至福「空」18 道 ¥7,920</b></div>
+<div class="row"><span>人數</span><b>2 名</b></div>
+<div class="row"><span>需求</span><b>半個室+蜜月紀念</b></div>
+<div class="row"><span>訊息盤</span><b>✅ 免費贈送</b></div>
+<div class="warn">📍 下通 1-5-10 TT ビル 5F<br>飯店步行 3 分鐘｜接英文菜單<br>テラス席可抽菸 🚬</div>
+<a class="btn tel" href="tel:+81962238688">📞 +81 96-223-8688</a>
+<a class="btn" href="https://tabelog.com/en/kumamoto/A4301/A430101/43019418/">Tabelog</a>
+</div>
+
+<div class="card">
+<h3>🎷 醉ing Swing Jazz Bar</h3>
+<div class="row"><span>5/24 21:15</span><b>飯後散步去</b></div>
+<div class="warn">📍 花畑町 10-1 中山ビル 2F</div>
+<a class="btn tel" href="tel:+818060596960">📞 +81 80-6059-6960</a>
+</div>
+
+<div class="card">
+<h3>🏨 GRIDS 熊本飯店</h3>
+<div class="row"><span>入住</span><b>5/23-5/24（兩晚）</b></div>
+<div class="warn">代收宅配地址：<br>〒860-0012 熊本県熊本市中央区古屋今町1-7<br>GRIDS PREMIUM HOTEL KUMAMOTO フロント気付<br>SUN MASON 様｜5/23 入住</div>
+<a class="btn tel" href="tel:+81963122700">📞 +81 96-312-2700</a>
+</div>
+</div>
+
+<!-- TEL -->
+<div class="section" id="tel">
+<div class="card">
+<h3>🇹🇼 旅行社</h3>
+<a class="btn tel" href="tel:0935998988">領隊邵佩玲 0935-998988</a>
+<a class="btn tel" href="tel:+8170543747510">日本 +81-70-5437-4751</a>
+<a class="btn tel" href="tel:0912713716">專案鄒家鳳 0912-713716</a>
+<a class="btn tel" href="tel:80008850885">急難救助 800-0885-0885</a>
+</div>
+
+<div class="card">
+<h3>🏨 飯店</h3>
+<a class="btn tel" href="tel:+81503499641">別府清風 +81-50-3499-6414</a>
+<a class="btn tel" href="tel:+81967352111">阿蘇格蘭 +81-967-35-2111</a>
+<a class="btn tel" href="tel:+81963122700">GRIDS 熊本 +81-96-312-2700</a>
+</div>
+
+<div class="card">
+<h3>🍽️ 餐廳・酒吧</h3>
+<a class="btn tel" href="tel:+81962238688">SORA 和牛 +81-96-223-8688</a>
+<a class="btn tel" href="tel:+818060596960">醉ing Jazz +81-80-6059-6960</a>
+</div>
+
+<div class="card">
+<h3>👟 NB 採購（給東京朋友）</h3>
+<a class="btn tel" href="tel:+81367127167">calif 渋谷 03-6712-7167</a>
+<a class="btn tel" href="tel:+81334021906">NB 原宿 03-3402-1906</a>
+<a class="btn tel" href="tel:+81353250851">NB 新宿 03-5325-0851</a>
+</div>
+</div>
+
+<!-- SMOKE -->
+<div class="section" id="smoke">
+<div class="card">
+<h3>🚬 可抽菸時段速查</h3>
+<div class="row"><span>Day 1</span><span>福岡空港、別府飯店外、北濱</span></div>
+<div class="row"><span>Day 2</span><span>動物園停車場、湯布院、阿蘇飯店外</span></div>
+<div class="row"><span>Day 3</span><span>草千里、鶴屋外、唐吉訶德外</span></div>
+<div class="row"><span><b>Day 4 ⭐</b></span><span><b>SORA テラス席可抽</b></span></div>
+<div class="row"><span>Day 5</span><span>熊本空港吸菸室</span></div>
+<div class="warn">⚠️ 由布院之森列車內全禁菸（含加熱菸）<br>⚠️ Bar 內看店家政策<br>💡 推薦 APP「喫煙所マップ」找最近吸菸所</div>
+</div>
+</div>
+
+<!-- SET -->
+<div class="section" id="set">
+<div class="card">
+<h3>💰 已花費</h3>
+<ul class="spend-list" id="list"></ul>
+<button onclick="clearSpend()" style="margin-top:10px;padding:8px 12px;background:#e5d4c5;border:none;border-radius:6px;font-size:12px;cursor:pointer">清空記錄</button>
+</div>
+
+<div class="card">
+<h3>📋 出國前 Checklist</h3>
+<div class="row"><span>☐ 登錄熊本熊卡 6% 加碼</span></div>
+<div class="row"><span>☐ 國泰 CUBE 換 ¥35,000 大寮分行</span></div>
+<div class="row"><span>☐ ZOZOTOWN Nautica 5/16 前下單</span></div>
+<div class="row"><span>☐ 請東京朋友幫買 NB</span></div>
+<div class="row"><span>☐ 打 GRIDS 確認可代收兩包裹</span></div>
+<div class="row"><span>☐ 寶島驗光拿英文版處方箋</span></div>
+<div class="row"><span>☐ 下載 Google 翻譯日文離線包</span></div>
+<div class="row"><span>☐ 行李箱預留 SR86 25×25×12 空間</span></div>
+</div>
+
+<div class="card">
+<h3>💳 玉山熊本熊卡策略</h3>
+<div class="warn">SR86 一刷 NT$15,120 = 6% 加碼瞬間達 NT$500 上限<br><br>淨回饋 = NT$378（2.5%）+ NT$500（6%）− NT$227（1.5% 手續費）= <b>+NT$651</b><br><br>其他指定通路（唐吉訶德、UNIQLO、GU）超過上限後僅基本 2.5%，但全程刷熊本熊卡最簡單</div>
+</div>
+</div>
+
+</div>
+
+<button class="add-btn" onclick="openModal()">+</button>
+
+<div class="modal" id="modal">
+<div class="modal-box">
+<h3>新增花費</h3>
+<input type="number" id="m-jpy" placeholder="¥ 金額">
+<input type="text" id="m-note" placeholder="說明（例：午餐、計程車）">
+<div class="modal-btns">
+<button class="btn-cancel" onclick="closeModal()">取消</button>
+<button class="btn-save" onclick="saveSpend()">儲存</button>
+</div>
+</div>
+</div>
+
+<script>
+const RATE=0.21,BUDGET=85000;
+function calcTwd(){const v=+document.getElementById('jpy').value||0;document.getElementById('twd').textContent='≈ NT$'+Math.round(v*RATE).toLocaleString()}
+function showTab(id){document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));event.target.classList.add('active');document.getElementById(id).classList.add('active')}
+function openModal(){document.getElementById('modal').classList.add('show')}
+function closeModal(){document.getElementById('modal').classList.remove('show');document.getElementById('m-jpy').value='';document.getElementById('m-note').value=''}
+function loadSpend(){return JSON.parse(localStorage.getItem('kyushu-spend')||'[]')}
+function saveSpend(){const jpy=+document.getElementById('m-jpy').value;const note=document.getElementById('m-note').value||'未命名';if(!jpy)return;const list=loadSpend();list.push({jpy,note,t:new Date().toLocaleString('zh-TW',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})});localStorage.setItem('kyushu-spend',JSON.stringify(list));closeModal();render()}
+function delSpend(i){const list=loadSpend();list.splice(i,1);localStorage.setItem('kyushu-spend',JSON.stringify(list));render()}
+function clearSpend(){if(confirm('確定清空？'))localStorage.removeItem('kyushu-spend');render()}
+function render(){const list=loadSpend();const total=list.reduce((s,x)=>s+x.jpy,0);const left=BUDGET-total;const pct=Math.min(100,total/BUDGET*100);document.getElementById('spent').textContent='¥'+total.toLocaleString();document.getElementById('left').textContent='¥'+left.toLocaleString();document.getElementById('bar').style.width=pct+'%';const ul=document.getElementById('list');ul.innerHTML=list.length?list.map((x,i)=>`<li class="spend-item"><span>${x.t} ${x.note}</span><span><b>¥${x.jpy.toLocaleString()}</b> <button onclick="delSpend(${i})">×</button></span></li>`).reverse().join(''):'<li style="text-align:center;color:#7a6a5e;padding:20px;font-size:12px">尚無記錄</li>'}
+render();
+</script>
+</body>
+</html>
